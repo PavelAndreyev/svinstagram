@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 export const PHOTOS=30,SHORTS=20,HOUR=36e5;
 const PIG=/\b(pig|pigs|piglets?|piggy|piggies|hogs?|boars?|mini ?pigs?)\b|порос|свин(?!ин)|хрюш|хряк|кабанч|ferkel|cochon|cerdit|porcell|maialin/i;
 // Отсекаем бойни, еду, охоту, чужих героев и морских свинок
-const BAD=/slaughter|butcher|abattoir|\bkill|\bdead\b|\bdie[sd]?\b|blood|cruel|\bpork\b|\bbacon|\bham\b|bbq|barbecu|roast|grill|recipe|cook|lechon|\bmeat|\beat(ing)? pig|mukbang|sausage|hunt|shoot|\btrap|\bgun|farrowing crate|castrat|inject|surger|disease|fever|cull|guinea|peppa|roblox|minecraft|piggy bank|money|cartoon|\bgame|gameplay|fortnite|cop\b|police|человек-свин|свинин|шашлык|забо[йя]|зарез|мяс|сало|рецепт|готов(им|лю)|охот|копилк|морск(ая|ие|ой) свин|пеппа|sexy|nsfw|porn/i;
+const BAD=/slaughter|butcher|abattoir|\bkill|\bdead\b|\bdie[sd]?\b|blood|cruel|\bpork\b|\bbacon|\bham\b|bbq|barbecu|roast|grill|recipe|cook|lechon|\bmeat|\beat(ing)? pig|mukbang|sausage|hunt|shoot|\btrap|\bgun|farrowing crate|castrat|inject|surger|disease|fever|cull|guinea|peppa|roblox|minecraft|piggy bank|money|cartoon|\bgame|gameplay|fortnite|cop\b|police|человек-свин|свинин|шашлык|забо[йя]|зарез|мяс|сало|рецепт|готов(им|лю)|охот|копилк|морск(ая|ие|ой) свин|пеппа|macaque|monkey|\bfood|dinner|lunch|restaurant|menu|market|carcass|stuffed|taxiderm|museum|statue|sculpt|figurine|pillow|plush|\btoy|costume|cupcake|cake|cookie|drawing|painting|tattoo|embryo|fetal|fetus|dissect|anatom|乳猪|乳豬|烤|sexy|nsfw|porn/i;
 export const good=t=>PIG.test(t)&&!BAD.test(t);
 const QY=['funny piglets shorts','cute piglet shorts','смешные поросята','baby pig zoomies','mini pig funny','piglet running funny','поросёнок прикол','pig and dog friends funny','piglet bath time','teacup pig cute','pet pig funny moments','микро пиг смешной','piglet snoring sleeping','hungry piglets funny','pig tricks smart pig','piglet and cat friends','хрюшка смешное видео','baby pig first time','piglet playing in mud','happy pig zoomies','pig swimming funny','мини пиг дома','wild boar piglets cute','piglet belly rub'];
 const QP=['piglet','piglets farm','baby pig','cute pig','pig portrait','little pigs','pig farm animal','mini pig','wild boar piglet','pig snout'];
@@ -28,22 +28,28 @@ export async function youtube(key,hour,seen){const out=[];
    if(!good(s.title+' '+(s.tags||[]).slice(0,12).join(' '))||BAD.test((s.description||'').slice(0,400)))continue;
    out.push({id:'y'+x.id,yt:x.id,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:plain(s.title).slice(0,110)||'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
  return out}
-// Openverse: каталог фото с открытыми лицензиями, ключ не нужен. Два запроса в час
+// Openverse: каталог фото с открытыми лицензиями. Без регистрации дают 10 поисков в сутки, берём один раз в 3 часа
 const LIC={by:'CC BY','by-sa':'CC BY-SA',cc0:'CC0',pdm:'Public domain'};
 export async function openverse(hour){const out=[];
- for(let k=0;k<2;k++){const n=hour*2+k,q=QP[n%QP.length],page=1+Math.floor(n/QP.length)%12;
+ if(hour%3)return out;
+ {const n=Math.floor(hour/3),q=QP[n%QP.length],page=1+Math.floor(n/QP.length)%12;
   const d=await j('https://api.openverse.org/v1/images/?'+new URLSearchParams({q,page,page_size:'20',license:'by,by-sa,cc0,pdm',mature:'false'}),{'User-Agent':'svinstagram/1.0'});
   for(const x of d.results){const title=plain(x.title||''),tags=(x.tags||[]).map(t=>t.name).join(' ');
-   if(x.mature||!(x.width>=500&&x.height>=400)||!/^https:/.test(x.url)||!LIC[x.license]||!/piglet|baby pig|mini ?pig|порос|ferkel|frischling/i.test(title+' '+tags)||!good(title+' '+tags+' piglet'))continue;
-   out.push({id:'o'+x.id,src:x.url,w:x.width,h:x.height,title:title.slice(0,110)||'Поросёнок',author:x.creator||'Автор не указан',source:x.source==='flickr'?'Flickr':x.source==='wikimedia'?'Wikimedia Commons':x.source,page:x.foreign_landing_url,license:(LIC[x.license]+(x.license.startsWith('by')?' '+(x.license_version||''):'')).trim(),licenseUrl:x.license_url})}}
+   if(x.mature||x.source!=='flickr'||!(x.width>=500&&x.height>=400)||!/^https:/.test(x.url)||!LIC[x.license]||!/piglet|baby pig|mini ?pig|порос|ferkel|frischling/i.test(title+' '+tags)||!good(title+' '+tags+' piglet'))continue;
+   out.push({thumb:`https://api.openverse.org/v1/images/${x.id}/thumb/`,id:'o'+x.id,src:x.url,w:x.width,h:x.height,title:title.slice(0,110)||'Поросёнок',author:x.creator||'Автор не указан',source:x.source==='flickr'?'Flickr':x.source==='wikimedia'?'Wikimedia Commons':x.source,page:x.foreign_landing_url,license:(LIC[x.license]+(x.license.startsWith('by')?' '+(x.license_version||''):'')).trim(),licenseUrl:x.license_url})}}
  return out}
 // Сначала то, чего ещё не было, затем показанное давнее всего
-export function pick(pool,shown,n){return pool.map((x,i)=>[shown[x.id]||0,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[2])}
-export async function build({env,state,curated,hour,log=console.log}){
+export function pick(pool,shown,n){return pool.map((x,i)=>[shown[x.id]||0,x.v===0?1:0,x,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[3]-b[3]).slice(0,n).map(x=>x[2])}
+// Нейросеть смотрит на каждую новую картинку. Фото без свинки выбрасываем, ролики без неё уходят в конец очереди
+export async function look(list,score,{aspect,min,drop}){const out=[];
+ for(const x of list){const{thumb,...y}=x;let v=0;try{const r=await fetch(thumb||x.poster,{headers:{'User-Agent':'svinstagram/1.0'},signal:AbortSignal.timeout(20000)});if(r.ok&&score(Buffer.from(await r.arrayBuffer()),aspect)>=min)v=1}catch{}
+  if(v||!drop)out.push({...y,v})}
+ return out}
+export async function build({env,state,curated,hour,score,log=console.log}){
  const pool={photos:new Map(),shorts:new Map()},add=(k,l)=>l.forEach(x=>pool[k].has(x.id)||pool[k].set(x.id,x));
  const seen=new Set((state.shorts||[]).map(x=>x.id)),run=async(name,f)=>{try{const l=await f();log(name,l.length);return l}catch(e){log('::warning::'+name+' '+e.message);return[]}};
- add('photos',await run('Openverse',()=>openverse(hour)));
- if(env.YOUTUBE_API_KEY)add('shorts',await run('YouTube',()=>youtube(env.YOUTUBE_API_KEY,hour,seen)));
+ add('photos',await run('Openverse',async()=>{const have=new Set((state.photos||[]).map(x=>x.id));const l=(await openverse(hour)).filter(x=>!have.has(x.id));return score?look(l,score,{min:.2,drop:true}):[]}));
+ if(env.YOUTUBE_API_KEY)add('shorts',await run('YouTube',async()=>{const l=await youtube(env.YOUTUBE_API_KEY,hour,seen);return score?look(l,score,{aspect:9/16,min:.1}):l}));
  add('photos',state.photos||[]);add('photos',curated.photos);add('shorts',state.shorts||[]);add('shorts',curated.shorts);
  const shown=state.shown||{},photos=pick([...pool.photos.values()],shown,PHOTOS),shorts=pick([...pool.shorts.values()],shown,SHORTS);
  for(const x of[...photos,...shorts])shown[x.id]=hour;
@@ -54,7 +60,8 @@ export async function build({env,state,curated,hour,log=console.log}){
  return{feed:{hour,photos,shorts},state:st}}
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const read=async(f,d)=>{try{return JSON.parse(await readFile(f,'utf8'))}catch(e){if(e.code==='ENOENT')return d;throw e}};
- const r=await build({env:process.env,state:await read('data/state.json',{}),curated:await read('data/curated.json'),hour:Math.floor(Date.now()/HOUR)});
+ let score;try{const m=await import('./vision.mjs');await m.loadModel();score=m.pigScore}catch(e){console.log('::warning::Проверка картинок недоступна: '+e.message)}
+ const r=await build({env:process.env,score,state:await read('data/state.json',{}),curated:await read('data/curated.json'),hour:Math.floor(Date.now()/HOUR)});
  await writeFile('data/state.json',JSON.stringify(r.state)+'\n');
  await writeFile('site/feed.js','window.FEED='+JSON.stringify(r.feed).replace(/</g,'\\u003c')+';\n');
  console.log(`Подборка: ${r.feed.photos.length} картинок, ${r.feed.shorts.length} шортсов`)}

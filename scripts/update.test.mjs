@@ -2,14 +2,16 @@ import test from 'node:test';import assert from 'node:assert';import {build,good
 const J=o=>({ok:true,status:200,json:async()=>o});
 const yt=i=>({id:'vid'+i,snippet:{title:'Funny piglet '+i+' #shorts',channelTitle:'Ch',tags:[],description:''},contentDetails:{duration:'PT20S'},status:{embeddable:true,privacyStatus:'public'},player:{embedWidth:'540',embedHeight:'960'}});
 let call=0;
-globalThis.fetch=async u=>{u=String(u);
+const score=b=>b.toString()==='pig'?1:0;
+globalThis.fetch=async u=>{u=String(u);if(u.includes('/thumb/')||u.includes('ytimg'))return{ok:true,arrayBuffer:async()=>Buffer.from(/-[13]\/|-1\d|vid\d*[2-9]\//.test(u)?'pig':'cat')};
  if(u.includes('/search?')&&u.includes('youtube')){const b=call++*10;return J({items:Array.from({length:10},(_,i)=>({id:{videoId:'vid'+(b+i)}}))})}
  if(u.includes('/youtube/v3/videos')){const ids=new URL(u).searchParams.get('id').split(',');const l=ids.map(x=>yt(x.slice(3)));if(l[0])l[0].snippet.title='Pig slaughter';if(l[1])l[1].player={embedWidth:'960',embedHeight:'540'};return J({items:l})}
  const p=+new URL(u).searchParams.get('page'),q=new URL(u).searchParams.get('q');return J({results:Array.from({length:20},(_,i)=>({id:q+p+'-'+i,title:i%8?'Cute piglet on a farm':'Roast piglet on a grill',tags:[{name:'piglet'}],width:900,height:700,url:'https://s',creator:'P',license:'by',license_version:'2.0',license_url:'https://l',foreign_landing_url:'https://p',source:'flickr'}))})};
 const cur={photos:Array.from({length:139},(_,i)=>({id:'p'+i})),shorts:Array.from({length:7},(_,i)=>({id:'v-'+i}))},log=()=>{};
-test('фильтр',()=>{for(const t of['Cute piglet','Смешной поросёнок','Pig zoomies'])assert(good(t),t);for(const t of['Roast piglet recipe','Guinea pig','Peppa Pig','Свинина на гриле','Забой свиней','Cute dog'])assert(!good(t),t)});
-test('30 и 20 каждый час, второй час новый',async()=>{const env={YOUTUBE_API_KEY:'b'};const a=await build({env,state:{},curated:cur,hour:100,log}),b=await build({env,state:a.state,curated:cur,hour:101,log});
- for(const r of[a,b]){assert.equal(r.feed.photos.length,30);assert.equal(r.feed.shorts.length,20);assert(!r.feed.shorts.some(x=>/slaughter/i.test(x.title)));assert(!r.feed.photos.some(x=>/roast/i.test(x.title)));assert(r.feed.photos.some(x=>x.id[0]==='o'))}
+test('фильтр',()=>{for(const t of['Cute piglet','Смешной поросёнок','Pig zoomies'])assert(good(t),t);for(const t of['Roast piglet recipe','Guinea pig','Peppa Pig','Свинина на гриле','Забой свиней','Cute dog','Mother and baby pig tail macaque','Baby Pig Pillows'])assert(!good(t),t)});
+test('30 и 20 каждый час, второй час новый',async()=>{const env={YOUTUBE_API_KEY:'b'};const a=await build({env,state:{},curated:cur,hour:102,log,score}),b=await build({env,state:a.state,curated:cur,hour:103,log,score});
+ for(const r of[a,b]){assert.equal(r.feed.photos.length,30);assert.equal(r.feed.shorts.length,20);assert(!r.feed.shorts.some(x=>/slaughter/i.test(x.title)));assert(!r.feed.photos.some(x=>/roast/i.test(x.title)));assert(!r.feed.photos.some(x=>x.v===0));assert(r.feed.shorts.every(x=>x.v===1||x.id[0]!=='y'))}
+ assert(a.feed.photos.some(x=>x.id[0]==='o'));
  const A=new Set([...a.feed.photos,...a.feed.shorts].map(x=>x.id));assert(![...b.feed.photos,...b.feed.shorts].some(x=>A.has(x.id)))});
 test('без ключей хватает запаса',async()=>{const r=await build({env:{},state:{},curated:cur,hour:5,log});assert.equal(r.feed.photos.length,30);assert.equal(r.feed.shorts.length,7)});
 test('сбой источника не ломает подборку',async()=>{const f=globalThis.fetch;globalThis.fetch=async()=>({ok:false,status:403});const r=await build({env:{YOUTUBE_API_KEY:'b'},state:{},curated:cur,hour:5,log});globalThis.fetch=f;assert.equal(r.feed.photos.length,30)});

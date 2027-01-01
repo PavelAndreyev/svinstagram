@@ -1,0 +1,21 @@
+{
+  "name": "repo",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PavelAndreyev/svinstagram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PavelAndreyev/svinstagram/issues"
+  },
+  "homepage": "https://github.com/PavelAndreyev/svinstagram#readme",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "jpeg-js": "^0.4.4"
+  }
+}
