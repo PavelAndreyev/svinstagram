@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 export const PHOTOS=30,SHORTS=20,HOUR=36e5;
 const PIG=/\b(pig|pigs|piglets?|piggy|piggies|hogs?|boars?|mini ?pigs?)\b|порос|свин(?!ин)|хрюш|хряк|кабанч|ferkel|cochon|cerdit|porcell|maialin/i;
 // Отсекаем бойни, еду, охоту, чужих героев и морских свинок
-const BAD=/slaughter|butcher|abattoir|\bkill|\bdead\b|\bdie[sd]?\b|blood|cruel|\bpork\b|\bbacon|\bham\b|bbq|barbecu|roast|grill|recipe|cook|lechon|\bmeat|\beat(ing)? pig|mukbang|sausage|hunt|shoot|\btrap|\bgun|farrowing crate|castrat|inject|surger|disease|fever|cull|guinea|peppa|roblox|minecraft|piggy bank|money|cartoon|\bgame|gameplay|fortnite|cop\b|police|человек-свин|свинин|шашлык|забо[йя]|зарез|мяс|сало|рецепт|готов(им|лю)|охот|копилк|морск(ая|ие|ой) свин|пеппа|macaque|monkey|\bfood|dinner|lunch|restaurant|menu|market|carcass|stuffed|taxiderm|museum|statue|sculpt|figurine|pillow|plush|\btoy|costume|cupcake|cake|cookie|drawing|painting|tattoo|embryo|fetal|fetus|dissect|anatom|乳猪|乳豬|烤|sexy|nsfw|porn/i;
+const BAD=/slaughter|butcher|abattoir|\bkill|\bdead\b|\bdie[sd]?\b|blood|cruel|\bpork\b|\bbacon|\bham\b|bbq|barbecu|roast|grill|recipe|cook|lechon|\bmeat|\beat(ing)? pig|mukbang|sausage|hunt|shoot|\btrap|\bgun|farrowing crate|castrat|inject|surger|disease|fever|cull|guinea|peppa|roblox|minecraft|piggy bank|money|cartoon|\bgame|gameplay|fortnite|cop\b|police|человек-свин|свинин|шашлык|забо[йя]|зарез|мяс|сало|рецепт|готов(им|лю)|охот|копилк|морск(ая|ие|ой) свин|пеппа|macaque|monkey|\bfood|dinner|lunch|restaurant|menu|market|carcass|stuffed|taxiderm|museum|statue|sculpt|figurine|pillow|plush|\btoy|costume|cupcake|cake|cookie|drawing|painting|tattoo|embryo|fetal|fetus|dissect|anatom|乳猪|乳豬|烤|sexy|nsfw|porn|hybrid|horror|games|\bsong\b|obese|cuisine|pop the pig|18\+|хоррор|анекдот|казн|брелок|\bарт(икул)?(?![а-яё])|(^|[^а-яё])(вб|озон)(?![а-яё])|\bWW ?\d|totty|тотти|стинт|песенк|мульт|учим |домик|построил дом|ИИ-|\bAI\b|нейросет|украла мой|против бабк|питается/i;
 export const good=t=>PIG.test(t)&&!BAD.test(t);
 const QY=['funny piglets shorts','cute piglet shorts','смешные поросята','baby pig zoomies','mini pig funny','piglet running funny','поросёнок прикол','pig and dog friends funny','piglet bath time','teacup pig cute','pet pig funny moments','микро пиг смешной','piglet snoring sleeping','hungry piglets funny','pig tricks smart pig','piglet and cat friends','хрюшка смешное видео','baby pig first time','piglet playing in mud','happy pig zoomies','pig swimming funny','мини пиг дома','wild boar piglets cute','piglet belly rub'];
 const QP=['piglet','piglets farm','baby pig','cute pig','pig portrait','little pigs','pig farm animal','mini pig','wild boar piglet','pig snout'];
@@ -25,7 +25,7 @@ export async function youtube(key,hour,seen){const out=[];
   for(const x of v.items){const s=x.snippet,d=secs(x.contentDetails.duration);
    if(d<4||d>90||!x.status.embeddable||x.status.privacyStatus!=='public'||x.contentDetails.contentRating?.ytRating||x.contentDetails.regionRestriction?.blocked?.some(c=>c==='PL'||c==='RU'))continue;
    if(+x.player.embedWidth>=+x.player.embedHeight)continue;  // только вертикальные
-   if(!good(s.title+' '+(s.tags||[]).slice(0,12).join(' '))||BAD.test((s.description||'').slice(0,400)))continue;
+   if(!good(s.title+' '+s.channelTitle+' '+(s.tags||[]).slice(0,12).join(' '))||BAD.test((s.description||'').slice(0,400)))continue;
    out.push({id:'y'+x.id,yt:x.id,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:plain(s.title).slice(0,110)||'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
  return out}
 // Openverse: каталог фото с открытыми лицензиями. Без регистрации дают 10 поисков в сутки, берём один раз в 3 часа
@@ -46,6 +46,9 @@ export async function look(list,score,{aspect,min,drop}){const out=[];
   if(v||!drop)out.push({...y,v})}
  return out}
 export async function build({env,state,curated,hour,score,log=console.log}){
+ // Накопленное заново проходит текстовый фильтр, а непроверенное показываем нейросети
+ const old=(state.shorts||[]).filter(x=>!BAD.test(x.title+' '+x.author)),raw=old.filter(x=>x.v===undefined);
+ if(score&&raw.length){const m=new Map((await look(raw,score,{aspect:9/16,min:.1})).map(x=>[x.id,x]));state={...state,shorts:old.map(x=>m.get(x.id)||x)}}else state={...state,shorts:old};
  const pool={photos:new Map(),shorts:new Map()},add=(k,l)=>l.forEach(x=>pool[k].has(x.id)||pool[k].set(x.id,x));
  const seen=new Set((state.shorts||[]).map(x=>x.id)),run=async(name,f)=>{try{const l=await f();log(name,l.length);return l}catch(e){log('::warning::'+name+' '+e.message);return[]}};
  add('photos',await run('Openverse',async()=>{const have=new Set((state.photos||[]).map(x=>x.id));const l=(await openverse(hour)).filter(x=>!have.has(x.id));return score?look(l,score,{min:.2,drop:true}):[]}));
