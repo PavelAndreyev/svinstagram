@@ -1,0 +1,107 @@
+{
+ "комментарий": "seed: id любого ролика канала. pigsOnly: канал целиком про свиней, иначе в названии должна быть свинья. ok: ролики, просмотренные глазами",
+ "channels": [
+  {
+   "name": "The Tinsley Herd 🐽",
+   "seed": "BLcZ_lk0oEc",
+   "pigsOnly": true
+  },
+  {
+   "name": "Piggins and Banks",
+   "seed": "bqMWnI5hW5Y",
+   "pigsOnly": true
+  },
+  {
+   "name": "Charley e Anna",
+   "seed": "mX0Cw2lKbi0",
+   "pigsOnly": true
+  },
+  {
+   "name": "めんべぇ家",
+   "seed": "3N5bBfOfuAc",
+   "pigsOnly": true
+  },
+  {
+   "name": "Life With Pigs Farm Animal Sanctuary",
+   "seed": "ryHyC5WQmbE",
+   "pigsOnly": true
+  },
+  {
+   "name": "Days With Daisy",
+   "seed": "Sx2txALhfug",
+   "pigsOnly": true
+  },
+  {
+   "name": "Мистер Хру-Хру",
+   "seed": "UN5cK3Dme0U",
+   "pigsOnly": true
+  },
+  {
+   "name": "The Dodo",
+   "seed": "5qNTP9RLz_E",
+   "pigsOnly": false
+  },
+  {
+   "name": "Farm Sanctuary",
+   "seed": "h4cviVDKOic",
+   "pigsOnly": false
+  },
+  {
+   "name": "South Anna Farm",
+   "seed": "Gl3tFekYrRM",
+   "pigsOnly": false
+  },
+  {
+   "name": "Furry Tails",
+   "seed": "TH6uFXsSh74",
+   "pigsOnly": false
+  },
+  {
+   "name": "Mayfield Ranch",
+   "seed": "FEbeDplmHlM",
+   "pigsOnly": false
+  },
+  {
+   "name": "Kaliannakali",
+   "seed": "bhtFkw8mWPE",
+   "pigsOnly": false
+  }
+ ],
+ "ok": [
+  "BLcZ_lk0oEc",
+  "bqMWnI5hW5Y",
+  "ZluHgFSqQ-w",
+  "b0SZWycVTxo",
+  "g1L38Uzd9Kg",
+  "Plrqgg1xQwQ",
+  "TH6uFXsSh74",
+  "vAlJl5xLS-k",
+  "5qNTP9RLz_E",
+  "mX0Cw2lKbi0",
+  "QJ9L7kAjLCY",
+  "uZASeLE_XPU",
+  "3N5bBfOfuAc",
+  "h4cviVDKOic",
+  "ryHyC5WQmbE",
+  "Zbj_uGhc8aM",
+  "m19zN7uFzZA",
+  "yiswgrxnv4w",
+  "FWT28MCoeNU",
+  "xPrxhYUUoVI",
+  "G1Qcggnj27M",
+  "FEbeDplmHlM",
+  "qxWpFO61G_k",
+  "zZU7dgLVwR4",
+  "_53klm8t_84",
+  "StTTV3qpu1E",
+  "nrLc5SdsOaA",
+  "VtQVkBWRCaw",
+  "QHnxwxr1e2E",
+  "5vSwprks1CU",
+  "Sx2txALhfug",
+  "iTNNoLULD2A",
+  "YdK_U6m93Zo",
+  "GtPxz8fdmoU",
+  "UN5cK3Dme0U"
+ ]
+}
