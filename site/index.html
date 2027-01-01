@@ -73,9 +73,9 @@ nav a[aria-current]{color:var(--hot);font-weight:700}
 </defs></svg>
 <div id="app">
 <header><svg width="40" height="40" aria-hidden="true"><use href="#pig"/></svg><h1>Свинстаграм</h1></header>
-<main><button class="btn" id="fresh" hidden>Новые поросята</button><section id="feed" aria-label="Лента"></section><section id="shorts" aria-label="Шортсы" hidden></section>
+<main><button class="btn" id="fresh" hidden>Новые поросята</button><section id="feed" aria-label="Поркреты"></section><section id="shorts" aria-label="Свиндео" hidden></section>
 <section id="fav" aria-label="Любимые" hidden><div id="grid"></div><div class="end" id="none"><svg aria-hidden="true"><use href="#pig"/></svg><p>Здесь появятся поросята, которым вы поставили сердечко.</p></div></section></main>
-<nav><a href="#lenta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3Z"/></svg>Лента</a><a href="#shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="3"/><path d="M10 8.500v7l5.500-3.500Z"/></svg>Шортсы</a><a href="#lubimye"><svg aria-hidden="true"><use href="#heart"/></svg>Любимые</a></nav>
+<nav><a href="#lenta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3Z"/></svg>Поркреты</a><a href="#shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="3"/><path d="M10 8.500v7l5.500-3.500Z"/></svg>Свиндео</a><a href="#lubimye"><svg aria-hidden="true"><use href="#heart"/></svg>Любимые</a></nav>
 </div>
 <script>document.write('<script src="feed.js?'+Math.floor(Date.now()/3e5)+'"><\/script>')</script>
 <script>{
@@ -101,7 +101,7 @@ function setLike(id,on){likes=likes.filter(i=>i!==id);delete items[id];if(on){li
 const post=x=>`<article id="p-${esc(x.id)}"><div class="ph" data-id="${esc(x.id)}" style="aspect-ratio:${+x.w}/${+x.h}"><img src="${media(x.src)}" alt="${esc(x.title)}" loading="lazy" decoding="async"></div><div class="row">${heart(x)}</div><p class="cap">${esc(x.title)}</p><p class="by">${by(x)}</p></article>`;
 const end=`<div class="end"><svg aria-hidden="true"><use href="#pig"/></svg><p>Вы посмотрели всех поросят этого часа.</p><p class="by">Фото уменьшены, свои видео обрезаны под экран телефона и показаны без звука. Авторы подписаны под каждой записью.</p></div>`;
 const clock=h=>new Date(h*HOUR).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
-function drawFeed(){$('feed').innerHTML=`<p class="now">Подборка на ${clock(shown)}, картинок: ${F.photos.length}, шортсов: ${F.shorts.length}</p>`+F.photos.map(post).join('')+end;$('feed').scrollTop=0}
+function drawFeed(){$('feed').innerHTML=`<p class="now">Подборка на ${clock(shown)}, поркретов: ${F.photos.length}, свиндео: ${F.shorts.length}</p>`+F.photos.map(post).join('')+end;$('feed').scrollTop=0}
 function drawFav(){const l=likes.map(i=>all.get(i)).filter(Boolean);$('none').hidden=l.length>0;
  $('grid').innerHTML=l.map(x=>`<button data-open="${esc(x.id)}" aria-label="${esc(x.title)}"><img src="${media(x.poster||x.src)}" alt="" loading="lazy">${x.poster?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tri"/></svg>':''}</button>`).join('')}
 const snd='<button class="snd" aria-label="Звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h4l5 4v-13l-5 4Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>';
