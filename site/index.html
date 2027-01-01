@@ -98,7 +98,7 @@ const heart=x=>`<button class="like" data-id="${esc(x.id)}" aria-label="Нрав
 function setLike(id,on){likes=likes.filter(i=>i!==id);delete items[id];if(on){likes.unshift(id);if(all.get(id))items[id]=all.get(id)}save(KEY,likes);save(ITEMS,items);
  document.querySelectorAll('.like').forEach(b=>{if(b.dataset.id===id)b.setAttribute('aria-pressed',on)});drawFav()}
 const post=x=>`<article id="p-${esc(x.id)}"><div class="ph" data-id="${esc(x.id)}" style="aspect-ratio:${+x.w}/${+x.h}"><img src="${media(x.src)}" alt="${esc(x.title)}" loading="lazy" decoding="async"></div><div class="row">${heart(x)}</div><p class="cap">${esc(x.title)}</p><p class="by">${by(x)}</p></article>`;
-const end=`<div class="end"><svg aria-hidden="true"><use href="#pig"/></svg><p>Вы посмотрели всех поросят этого часа.</p><p class="by">Фото уменьшены, свои видео обрезаны под экран телефона и показаны без звука. Авторы подписаны под каждой записью. Часть фото и видео: <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</p></div>`;
+const end=`<div class="end"><svg aria-hidden="true"><use href="#pig"/></svg><p>Вы посмотрели всех поросят этого часа.</p><p class="by">Фото уменьшены, свои видео обрезаны под экран телефона и показаны без звука. Авторы подписаны под каждой записью.</p></div>`;
 const clock=h=>new Date(h*HOUR).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 function drawFeed(){$('feed').innerHTML=`<p class="now">Подборка на ${clock(shown)}, картинок: ${F.photos.length}, шортсов: ${F.shorts.length}</p>`+F.photos.map(post).join('')+end;$('feed').scrollTop=0}
 function drawFav(){const l=likes.map(i=>all.get(i)).filter(Boolean);$('none').hidden=l.length>0;

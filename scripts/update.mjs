@@ -28,24 +28,26 @@ export async function youtube(key,hour,seen){const out=[];
    if(!good(s.title+' '+(s.tags||[]).slice(0,12).join(' '))||BAD.test((s.description||'').slice(0,400)))continue;
    out.push({id:'y'+x.id,yt:x.id,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:plain(s.title).slice(0,110)||'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
  return out}
-export async function pexelsPhotos(key,hour){const q=QP[hour%QP.length],page=1+Math.floor(hour/QP.length)%8;
- const d=await j('https://api.pexels.com/v1/search?'+new URLSearchParams({query:q,per_page:'80',page}),{Authorization:key});
- return d.photos.filter(x=>good(x.alt||'')).map(x=>({id:'x'+x.id,src:x.src.large,w:x.width,h:x.height,title:x.alt.slice(0,140),author:x.photographer,source:'Pexels',page:x.url}))}
-export async function pexelsVideos(key,hour){const q=QP[hour%QP.length],page=1+Math.floor(hour/QP.length)%4;
- const d=await j('https://api.pexels.com/v1/videos/search?'+new URLSearchParams({query:q,per_page:'80',page,orientation:'portrait'}),{Authorization:key});
- return d.videos.filter(x=>x.duration<=60&&x.height>x.width&&good(x.url.replace(/[-/]/g,' '))).map(x=>{const f=x.video_files.filter(f=>f.file_type==='video/mp4'&&f.width>=360).sort((a,b)=>a.width-b.width);const b=f.find(f=>f.width>=540)||f.at(-1);return b&&{id:'z'+x.id,src:b.link,poster:x.image,w:b.width,h:b.height,title:'Поросята',author:x.user.name,source:'Pexels',page:x.url}}).filter(Boolean)}
+// Openverse: каталог фото с открытыми лицензиями, ключ не нужен. Два запроса в час
+const LIC={by:'CC BY','by-sa':'CC BY-SA',cc0:'CC0',pdm:'Public domain'};
+export async function openverse(hour){const out=[];
+ for(let k=0;k<2;k++){const n=hour*2+k,q=QP[n%QP.length],page=1+Math.floor(n/QP.length)%12;
+  const d=await j('https://api.openverse.org/v1/images/?'+new URLSearchParams({q,page,page_size:'20',license:'by,by-sa,cc0,pdm',mature:'false'}),{'User-Agent':'svinstagram/1.0'});
+  for(const x of d.results){const title=plain(x.title||''),tags=(x.tags||[]).map(t=>t.name).join(' ');
+   if(x.mature||!(x.width>=500&&x.height>=400)||!/^https:/.test(x.url)||!LIC[x.license]||!/piglet|baby pig|mini ?pig|порос|ferkel|frischling/i.test(title+' '+tags)||!good(title+' '+tags+' piglet'))continue;
+   out.push({id:'o'+x.id,src:x.url,w:x.width,h:x.height,title:title.slice(0,110)||'Поросёнок',author:x.creator||'Автор не указан',source:x.source==='flickr'?'Flickr':x.source==='wikimedia'?'Wikimedia Commons':x.source,page:x.foreign_landing_url,license:(LIC[x.license]+(x.license.startsWith('by')?' '+(x.license_version||''):'')).trim(),licenseUrl:x.license_url})}}
+ return out}
 // Сначала то, чего ещё не было, затем показанное давнее всего
 export function pick(pool,shown,n){return pool.map((x,i)=>[shown[x.id]||0,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[2])}
 export async function build({env,state,curated,hour,log=console.log}){
  const pool={photos:new Map(),shorts:new Map()},add=(k,l)=>l.forEach(x=>pool[k].has(x.id)||pool[k].set(x.id,x));
  const seen=new Set((state.shorts||[]).map(x=>x.id)),run=async(name,f)=>{try{const l=await f();log(name,l.length);return l}catch(e){log('::warning::'+name+' '+e.message);return[]}};
- if(env.PEXELS_API_KEY){add('photos',await run('Pexels фото',()=>pexelsPhotos(env.PEXELS_API_KEY,hour)))}
+ add('photos',await run('Openverse',()=>openverse(hour)));
  if(env.YOUTUBE_API_KEY)add('shorts',await run('YouTube',()=>youtube(env.YOUTUBE_API_KEY,hour,seen)));
- if(env.PEXELS_API_KEY)add('shorts',await run('Pexels видео',()=>pexelsVideos(env.PEXELS_API_KEY,hour)));
  add('photos',state.photos||[]);add('photos',curated.photos);add('shorts',state.shorts||[]);add('shorts',curated.shorts);
  const shown=state.shown||{},photos=pick([...pool.photos.values()],shown,PHOTOS),shorts=pick([...pool.shorts.values()],shown,SHORTS);
  for(const x of[...photos,...shorts])shown[x.id]=hour;
- const live=new Set(['x','y','z']),keep=(m,n)=>[...m.values()].filter(x=>live.has(x.id[0])).slice(0,n);
+ const live=new Set(['o','y']),keep=(m,n)=>[...m.values()].filter(x=>live.has(x.id[0])).slice(0,n);
  const st={photos:keep(pool.photos,1500),shorts:keep(pool.shorts,1500)};
  const ids=new Set([...st.photos,...st.shorts,...curated.photos,...curated.shorts].map(x=>x.id));
  st.shown=Object.fromEntries(Object.entries(shown).filter(([k])=>ids.has(k)));
