@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Свинстаграм</title>
+<meta name="claude:search" content="Свинстаграм: семейная лента в духе Instagram, где только поросята. Можно листать фотографии, смотреть вертикальные короткие видео и собирать любимые снимки. Розовое мобильное приложение с вкладками «Лента», «Шортсы» и «Любимые».">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffb3c4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Lobster&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#24121a);--ink:light-dark(#3a1420,#ffe9ee);--soft:light-dark(#8a4a5c,#dba3b2);--pink:light-dark(#ffb3c4,#5c2438);--line:light-dark(#ffdbe3,#45202e);--hot:light-dark(#d81e55,#ff6f96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px}
+svg{display:block}a{color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+#app{height:100%;max-width:520px;margin:auto;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{background:var(--pink);display:flex;align-items:center;gap:10px;padding:8px 16px}
+h1{font:400 30px/1.2 Lobster,cursive;margin:0;flex:1}
+main{position:relative}
+section{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+article{border-bottom:1px solid var(--line);padding-bottom:14px}
+.ph{position:relative;background:var(--line);max-height:125vw;overflow:hidden}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.row{display:flex;align-items:center;padding:4px 6px}
+.cap{margin:0 16px 2px;font-weight:500}
+.by{margin:0 16px;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.like svg{width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2}
+.like[aria-pressed=true]{color:var(--hot)}.like[aria-pressed=true] svg{fill:currentColor}
+.pop{position:absolute;inset:0;margin:auto;width:110px;height:110px;fill:#fff;pointer-events:none;animation:pop .8s both}
+@keyframes pop{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.1);opacity:1}70%{transform:scale(1);opacity:1}100%{opacity:0}}
+.end{text-align:center;padding:32px 24px 40px}.end svg{width:84px;height:84px;margin:0 auto 12px}
+.end p{margin:0 0 14px}
+.btn{background:var(--hot);color:light-dark(#fff,#24121a);border-radius:12px;padding:0 20px;font-weight:700}
+#shorts{background:#1c0a11;scroll-snap-type:y mandatory;color:#fff}
+.clip{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.clip video{width:100%;height:100%;object-fit:contain;display:block}
+.clip.tall video{object-fit:cover}
+.info{position:absolute;inset:auto 0 0;padding:60px 76px 18px 16px;background:linear-gradient(transparent,#000a);pointer-events:none}
+.info a{pointer-events:auto}.info .cap,.info .by{margin:0;color:#fff}
+.side{position:absolute;right:10px;bottom:18px;display:grid;gap:8px}
+.side button{background:#0006;border-radius:50%;width:52px;height:52px}
+.side .like[aria-pressed=true]{color:#ff6f96}
+.snd svg{width:26px;height:26px;margin:auto;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.snd .on{display:none}.loud .snd .on{display:inline}.loud .snd .off{display:none}
+.play{position:absolute;inset:0;margin:auto;width:76px;height:76px;fill:#fffd;pointer-events:none;display:none}
+.paused .play{display:block}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:#ff8fab;width:0}
+.yt{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.yt iframe,.yt img{width:100%;height:100%;border:0;display:block;object-fit:contain;grid-area:1/1}
+.meta{display:flex;align-items:center;gap:4px;padding:8px 8px 10px 16px;background:#1c0a11}
+.meta div{flex:1}.meta .cap,.meta .by{margin:0;color:#fff}.meta .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.meta button svg{width:28px;height:28px;margin:auto;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meta .like[aria-pressed=true]{color:#ff6f96}.meta .like[aria-pressed=true] svg{fill:currentColor;stroke:currentColor}
+.now{margin:0;padding:10px 16px;font-size:14px;color:var(--soft)}
+#fresh{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:22px;box-shadow:0 2px 10px #0004}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#grid button{padding:0;aspect-ratio:1;background:var(--line);position:relative}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid svg{position:absolute;right:6px;top:6px;width:20px;height:20px;fill:#fff;filter:drop-shadow(0 1px 2px #0008)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line)}
+nav a{text-decoration:none;display:grid;justify-items:center;gap:2px;padding:8px 0 10px;font-size:13px;color:var(--soft)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+nav a[aria-current]{color:var(--hot);font-weight:700}
+@media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+</style></head><body>
+<svg hidden><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9 2.2C21 15 12 20.5 12 20.5Z"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
+<symbol id="pig" viewBox="0 0 64 64"><path d="M10 8c8-2 14 2 16 8M54 8c-8-2-14 2-16 8" fill="#e8688a"/><path d="M8 7c9-1 15 3 18 9L12 27C7 21 6 13 8 7ZM56 7c-9-1-15 3-18 9l14 11c5-6 6-14 4-20Z" fill="#e8688a"/><circle cx="32" cy="36" r="24" fill="#ff9db4"/><ellipse cx="32" cy="42" rx="12" ry="9" fill="#e8688a"/><ellipse cx="27.500" cy="42" rx="2.300" ry="3.600" fill="#7a1f3a"/><ellipse cx="36.500" cy="42" rx="2.300" ry="3.600" fill="#7a1f3a"/><circle cx="21" cy="29" r="3" fill="#3a1420"/><circle cx="43" cy="29" r="3" fill="#3a1420"/></symbol>
+</defs></svg>
+<div id="app">
+<header><svg width="40" height="40" aria-hidden="true"><use href="#pig"/></svg><h1>Свинстаграм</h1></header>
+<main><button class="btn" id="fresh" hidden>Новые поросята</button><section id="feed" aria-label="Лента"></section><section id="shorts" aria-label="Шортсы" hidden></section>
+<section id="fav" aria-label="Любимые" hidden><div id="grid"></div><div class="end" id="none"><svg aria-hidden="true"><use href="#pig"/></svg><p>Здесь появятся поросята, которым вы поставили сердечко.</p></div></section></main>
+<nav><a href="#lenta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3Z"/></svg>Лента</a><a href="#shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="3"/><path d="M10 8.500v7l5.500-3.500Z"/></svg>Шортсы</a><a href="#lubimye"><svg aria-hidden="true"><use href="#heart"/></svg>Любимые</a></nav>
+</div>
+<script src="feed.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='svinstagram-likes',ITEMS='svinstagram-liked-items',HOUR=36e5;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=s=>/^https:\/\//.test(s)?esc(s):'#';
+const media=s=>/^(https:\/\/|media\/)/.test(s)?esc(s):'';
+const hourNow=()=>Math.floor(Date.now()/HOUR);
+function mix(a,seed){a=[...a];let t=seed*2654435761>>>0;const rnd=()=>{t=t+0x6D2B79F5|0;let r=Math.imul(t^t>>>15,1|t);r=r+Math.imul(r^r>>>7,61|r)^r;return((r^r>>>14)>>>0)/4294967296};
+ for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// Запас без сервера: каждый час следующие n записей из перемешанного круга
+function slice(a,n,h){if(a.length<=n)return mix(a,h);const c=Math.floor(a.length/n),round=Math.floor(h/c);return mix(a,round).slice(h%c*n,(h%c+1)*n)}
+let likes=load(KEY,[]),items=load(ITEMS,{}),F,all,shown=0,loud=false,cur=null,clips=[],io;
+if(!Array.isArray(likes))likes=[];if(!items||typeof items!=='object')items={};
+function take(){const D=window.FEED||{photos:[],shorts:[]},h=hourNow();shown=D.hour||h;
+ F=D.rotate?{photos:slice(D.photos,30,h),shorts:slice(D.shorts,20,h)}:D;
+ all=new Map([...Object.values(items),...D.photos,...D.shorts].map(x=>[x.id,x]))}
+const by=x=>`${esc(x.author)}, <a href="${url(x.page)}" target="_blank" rel="noopener">${esc(x.source)}</a>${x.license?', '+(x.licenseUrl?`<a href="${url(x.licenseUrl)}" target="_blank" rel="noopener">${esc(x.license)}</a>`:esc(x.license)):''}`;
+const heart=x=>`<button class="like" data-id="${esc(x.id)}" aria-label="Нравится" aria-pressed="${likes.includes(x.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></button>`;
+function setLike(id,on){likes=likes.filter(i=>i!==id);delete items[id];if(on){likes.unshift(id);if(all.get(id))items[id]=all.get(id)}save(KEY,likes);save(ITEMS,items);
+ document.querySelectorAll('.like').forEach(b=>{if(b.dataset.id===id)b.setAttribute('aria-pressed',on)});drawFav()}
+const post=x=>`<article id="p-${esc(x.id)}"><div class="ph" data-id="${esc(x.id)}" style="aspect-ratio:${+x.w}/${+x.h}"><img src="${media(x.src)}" alt="${esc(x.title)}" loading="lazy" decoding="async"></div><div class="row">${heart(x)}</div><p class="cap">${esc(x.title)}</p><p class="by">${by(x)}</p></article>`;
+const end=`<div class="end"><svg aria-hidden="true"><use href="#pig"/></svg><p>Вы посмотрели всех поросят этого часа.</p><p class="by">Фото уменьшены, свои видео обрезаны под экран телефона и показаны без звука. Авторы подписаны под каждой записью. Часть фото и видео: <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</p></div>`;
+const clock=h=>new Date(h*HOUR).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+function drawFeed(){$('feed').innerHTML=`<p class="now">Подборка на ${clock(shown)}, картинок: ${F.photos.length}, шортсов: ${F.shorts.length}</p>`+F.photos.map(post).join('')+end;$('feed').scrollTop=0}
+function drawFav(){const l=likes.map(i=>all.get(i)).filter(Boolean);$('none').hidden=l.length>0;
+ $('grid').innerHTML=l.map(x=>`<button data-open="${esc(x.id)}" aria-label="${esc(x.title)}"><img src="${media(x.poster||x.src)}" alt="" loading="lazy">${x.poster?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tri"/></svg>':''}</button>`).join('')}
+const snd='<button class="snd" aria-label="Звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h4l5 4v-13l-5 4Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>';
+const next='<button class="go" aria-label="Следующее видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>';
+// YouTube: плеер ничем не перекрываем, подпись и кнопки под ним
+const clip=x=>x.yt?`<div class="clip yt" id="p-${esc(x.id)}" data-id="${esc(x.id)}" data-yt="${esc(x.yt)}"><img src="${media(x.poster)}" alt="" loading="lazy"><div class="meta"><div><p class="cap">${esc(x.title)}</p><p class="by">${by(x)}</p></div>${heart(x)}${snd}${next}</div></div>`
+:`<div class="clip ${x.h>x.w?'tall':''}" id="p-${esc(x.id)}" data-id="${esc(x.id)}"><video src="${media(x.src)}" poster="${media(x.poster)}" muted loop playsinline preload="none" aria-label="${esc(x.title)}"></video><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#tri"/></svg><div class="info"><p class="cap">${esc(x.title)}</p><p class="by">${by(x)}</p></div><div class="side">${heart(x)}</div><i class="bar"></i></div>`;
+function addClip(x,first){const t=document.createElement('div');t.innerHTML=clip(x);const c=t.firstChild;$('shorts')[first?'prepend':'append'](c);clips[first?'unshift':'push'](c);io.observe(c);
+ const v=c.querySelector('video'),b=c.querySelector('.bar');if(v)v.ontimeupdate=()=>b.style.width=v.currentTime/(v.duration||1)*100+'%';return c}
+function drawShorts(){focus(null);io?.disconnect();io=new IntersectionObserver(es=>{for(const e of es)if(e.intersectionRatio>=.6)focus(e.target);else if(e.target===cur)focus(null)},{root:$('shorts'),threshold:[0,.6]});
+ $('shorts').innerHTML='';clips=[];F.shorts.forEach(x=>addClip(x));$('shorts').scrollTop=0}
+const tell=(c,f)=>c.querySelector('iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube-nocookie.com');
+function run(c){const v=c.querySelector('video');
+ if(!v){let f=c.querySelector('iframe');if(!f){f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';f.title='Видео YouTube';const y=encodeURIComponent(c.dataset.yt);f.src=`https://www.youtube-nocookie.com/embed/${y}?autoplay=1&mute=1&loop=1&playlist=${y}&playsinline=1&rel=0&enablejsapi=1`;f.onload=()=>{if(loud)setTimeout(()=>tell(c,'unMute'),700)};c.prepend(f)}return}
+ v.muted=!loud;v.play().then(()=>c.classList.remove('paused')).catch(()=>{if(cur===c&&v.paused)c.classList.add('paused')})}
+function halt(c){const v=c.querySelector('video');if(v)v.pause();else c.querySelector('iframe')?.remove()}
+function focus(c){if(cur===c)return;if(cur)halt(cur);cur=c;if(c){run(c);const n=c.nextElementSibling?.querySelector('video');if(n)n.preload='auto'}}
+function toggle(c){const v=c.querySelector('video');if(!v)return;if(v.paused)run(c);else{v.pause();c.classList.add('paused')}}
+const step=d=>clips[clips.indexOf(cur)+d]?.scrollIntoView({behavior:'smooth'});
+const names={lenta:'feed',shorts:'shorts',lubimye:'fav'};
+function route(){const h=names[location.hash.slice(1)]?location.hash.slice(1):'lenta';
+ for(const k in names)$(names[k]).hidden=k!==h;
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h!=='shorts')focus(null)}
+function love(box,id){setLike(id,true);const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','pop');s.setAttribute('viewBox','0 0 24 24');s.innerHTML='<use href="#heart"/>';box.append(s);setTimeout(()=>s.remove(),800)}
+function redraw(){take();drawFeed();drawShorts();drawFav();$('fresh').hidden=true;route()}
+function openItem(id){const x=all.get(id);location.hash=x.poster?'shorts':'lenta';route();
+ if(!$('p-'+id)){if(x.poster)addClip(x,true);else document.querySelector('#feed .now').insertAdjacentHTML('afterend',post(x))}
+ $('p-'+id).scrollIntoView()}
+let last=0,lastId='',timer;
+document.addEventListener('click',e=>{const t=e.target,l=t.closest('.like'),o=t.closest('[data-open]'),box=t.closest('.ph,.clip:not(.yt)');
+ if(l)return setLike(l.dataset.id,l.getAttribute('aria-pressed')!=='true');
+ if(t.closest('#fresh'))return redraw();
+ if(t.closest('.go'))return step(1);
+ if(t.closest('.snd')){loud=!loud;$('shorts').classList.toggle('loud',loud);if(cur)cur.dataset.yt?tell(cur,loud?'unMute':'mute'):run(cur);return}
+ if(o)return openItem(o.dataset.open);
+ const tab=t.closest('nav a');if(tab&&tab.hasAttribute('aria-current')){$(names[tab.hash.slice(1)]).scrollTo({top:0,behavior:'smooth'});return}
+ if(!box||t.closest('a'))return;
+ const id=box.dataset.id,now=e.timeStamp;
+ if(lastId===id&&now-last<320){clearTimeout(timer);last=0;return love(box,id)}
+ last=now;lastId=id;if(box.classList.contains('clip'))timer=setTimeout(()=>toggle(box),320)});
+document.addEventListener('keydown',e=>{if($('shorts').hidden||!cur)return;const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();step(d)}else if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();toggle(cur)}});
+// Раз в 5 минут и при возвращении на страницу смотрим, не вышла ли новая подборка
+let checked=Date.now();
+function check(){if(document.hidden||Date.now()-checked<3e5)return;checked=Date.now();
+ if(window.FEED?.rotate){$('fresh').hidden=hourNow()===shown;return}
+ const s=document.createElement('script');s.src='feed.js?'+Date.now();s.onload=()=>{$('fresh').hidden=window.FEED.hour===shown;s.remove()};s.onerror=()=>s.remove();document.body.append(s)}
+setInterval(check,6e4);
+document.addEventListener('visibilitychange',()=>{check();if(!cur)return;if(document.hidden)halt(cur);else if(!cur.classList.contains('paused'))run(cur)});
+addEventListener('hashchange',route);redraw();
+}</script></body></html>
