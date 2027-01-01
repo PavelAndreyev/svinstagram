@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert';import {build,good,pick} from './update.mjs';
+import test from 'node:test';import assert from 'node:assert';import {build,good,pick,fits} from './update.mjs';
 const J=o=>({ok:true,status:200,json:async()=>o});
 const yt=i=>({id:'vid'+i,snippet:{title:'Funny piglet '+i+' #shorts',channelTitle:'Ch',tags:[],description:''},contentDetails:{duration:'PT20S'},status:{embeddable:true,privacyStatus:'public'},player:{embedWidth:'540',embedHeight:'960'}});
 let call=0;
@@ -19,3 +19,4 @@ test('сбой источника не ломает подборку',async()=>{
 test('давно показанное раньше недавнего',()=>assert.deepEqual(pick([{id:'a'},{id:'b'},{id:'c'}],{a:5,b:2},2).map(x=>x.id),['c','b']));
 
 test('не больше 4 роликов одного автора, пока хватает других',()=>{const p=[...Array(9)].map((_,i)=>({id:'a'+i,author:i<6?'A':'B'}));assert.equal(pick(p,{},7,4).filter(x=>x.author==='A').length,4)});
+test('соседи по ферме не проходят',()=>{assert(!fits({pigsOnly:true},'Our pit bull sounds like a pig'));assert(!fits({},'A 74.3 wind gust'));assert(fits({},'Pigs form friendships'));assert(fits({pigsOnly:true},'Daisy approved'))});

@@ -9,7 +9,7 @@
   {
    "name": "Piggins and Banks",
    "seed": "bqMWnI5hW5Y",
-   "pigsOnly": true
+   "pigsOnly": false
   },
   {
    "name": "Charley e Anna",
@@ -24,7 +24,7 @@
   {
    "name": "Life With Pigs Farm Animal Sanctuary",
    "seed": "ryHyC5WQmbE",
-   "pigsOnly": true
+   "pigsOnly": false
   },
   {
    "name": "Days With Daisy",

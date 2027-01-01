@@ -6,6 +6,9 @@ export const PHOTOS=30,SHORTS=20,HOUR=36e5;
 const PIG=/\b(pig|pigs|piglets?|piggy|piggies|hogs?|boars?|mini ?pigs?)\b|порос|свин(?!ин)|хрюш|хряк|кабанч|ferkel|cochon|cerdit|porcell|maialin/i;
 // Отсекаем бойни, еду, охоту, чужих героев и морских свинок
 const BAD=/slaughter|butcher|abattoir|\bkill|\bdead\b|\bdie[sd]?\b|blood|cruel|\bpork\b|\bbacon|\bham\b|bbq|barbecu|roast|grill|recipe|cook|lechon|\bmeat|\beat(ing)? pig|mukbang|sausage|hunt|shoot|\btrap|\bgun|farrowing crate|castrat|inject|surger|disease|fever|cull|guinea|peppa|roblox|minecraft|piggy bank|money|cartoon|\bgame|gameplay|fortnite|cop\b|police|человек-свин|свинин|шашлык|забо[йя]|зарез|мяс|сало|рецепт|готов(им|лю)|охот|копилк|морск(ая|ие|ой) свин|пеппа|macaque|monkey|\bfood|dinner|lunch|restaurant|menu|market|carcass|stuffed|taxiderm|museum|statue|sculpt|figurine|pillow|plush|\btoy|costume|cupcake|cake|cookie|drawing|painting|tattoo|embryo|fetal|fetus|dissect|anatom|乳猪|乳豬|烤|sexy|nsfw|porn|hybrid|horror|games|\bsong\b|obese|cuisine|pop the pig|18\+|хоррор|анекдот|казн|брелок|\bарт(икул)?(?![а-яё])|(^|[^а-яё])(вб|озон)(?![а-яё])|\bWW ?\d|totty|тотти|стинт|песенк|мульт|учим |домик|построил дом|ИИ-|\bAI\b|нейросет|украла мой|против бабк|питается/i;
+const OTHER=/\b(cows?|bulls?|calf|calves|jersey|turkeys?|chickens?|hens?|roosters?|ducks?|goose|geese|goats?|sheep|lambs?|horses?|donkeys?|dogs?|pupp(y|ies)|cats?|kittens?|alpacas?|llamas?)\b|😞|😢|💔|\b(sponsors?|donat\w*|giving tuesday|calendar|volunteers?|sad|mistreated|rip|rest in peace|passed away|remembering|submit|names? (have|selected)|helping us raise|deserve better|amazon|book)\b|犬|猫|牛/i;
+// Ролик с проверенного канала годится, если он про свинью, а не про соседей по ферме
+export const fits=(c,title)=>!BAD.test(title)&&!OTHER.test(title)&&(c.pigsOnly||PIG.test(title));
 export const good=t=>PIG.test(t)&&!BAD.test(t);
 const QP=['piglet','piglets farm','baby pig','cute pig','pig portrait','little pigs','pig farm animal','mini pig','wild boar piglet','pig snout'];
 async function j(u,h={}){const r=await fetch(u,{headers:h,signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(`${new URL(u).hostname}: HTTP ${r.status}`);return r.json()}
@@ -29,7 +32,7 @@ export async function youtube(key,{channels},seen,cursor={},log=()=>{}){
     for(const x of v.items){const s=x.snippet,d=secs(x.contentDetails.duration);
      if(d<4||d>90||!x.status.embeddable||x.status.privacyStatus!=='public'||x.contentDetails.contentRating?.ytRating||x.contentDetails.regionRestriction?.blocked?.some(c=>c==='PL'||c==='RU'))continue;
      if(+x.player.embedWidth>=+x.player.embedHeight)continue;  // только вертикальные
-     if(BAD.test(s.title+' '+(s.description||'').slice(0,300))||!(c.pigsOnly||PIG.test(s.title)))continue;
+     if(BAD.test((s.description||'').slice(0,300))||!fits(c,s.title))continue;
      out.push({id:'y'+x.id,yt:x.id,t:1,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:/\p{L}/u.test(s.title)?plain(s.title).slice(0,110):'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
   }catch(e){log('::warning::'+c.name+' '+e.message)}
   log(' '+c.name,out.length);return out}));
@@ -56,7 +59,7 @@ export async function look(list,score,{aspect,min,drop}){const out=[];
  return out}
 export async function build({env,state,curated,channels={channels:[],ok:[]},hour,score,log=console.log}){
  // Из накопленного остаются ролики проверенных каналов и просмотренные глазами
- const okay=new Set(channels.ok);state={...state,shorts:(state.shorts||[]).filter(x=>(x.t||okay.has(x.yt))&&!BAD.test(x.title))};const cursor={...state.cursor};
+ const okay=new Set(channels.ok),chan=new Map(channels.channels.map(c=>[c.name,c]));state={...state,shorts:(state.shorts||[]).filter(x=>okay.has(x.yt)||x.t&&fits(chan.get(x.author.trim())||{},x.title))};const cursor={...state.cursor};
  const pool={photos:new Map(),shorts:new Map()},add=(k,l)=>l.forEach(x=>pool[k].has(x.id)||pool[k].set(x.id,x));
  const seen=new Set((state.shorts||[]).map(x=>x.id)),run=async(name,f)=>{try{const l=await f();log(name,l.length);return l}catch(e){log('::warning::'+name+' '+e.message);return[]}};
  add('photos',await run('Openverse',async()=>{const have=new Set((state.photos||[]).map(x=>x.id));const l=(await openverse(hour)).filter(x=>!have.has(x.id));return score?look(l,score,{min:.2,drop:true}):[]}));
