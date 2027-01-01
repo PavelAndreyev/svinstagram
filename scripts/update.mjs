@@ -26,7 +26,7 @@ export async function youtube(key,hour,seen){const out=[];
    if(d<4||d>90||!x.status.embeddable||x.status.privacyStatus!=='public'||x.contentDetails.contentRating?.ytRating||x.contentDetails.regionRestriction?.blocked?.some(c=>c==='PL'||c==='RU'))continue;
    if(+x.player.embedWidth>=+x.player.embedHeight)continue;  // только вертикальные
    if(!good(s.title+' '+s.channelTitle+' '+(s.tags||[]).slice(0,12).join(' '))||BAD.test((s.description||'').slice(0,400)))continue;
-   out.push({id:'y'+x.id,yt:x.id,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:plain(s.title).slice(0,110)||'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
+   out.push({id:'y'+x.id,yt:x.id,poster:`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,w:9,h:16,title:/\p{L}/u.test(s.title)?plain(s.title).slice(0,110):'Поросёнок',author:s.channelTitle,source:'YouTube',page:'https://www.youtube.com/shorts/'+x.id})}}
  return out}
 // Openverse: каталог фото с открытыми лицензиями. Без регистрации дают 10 поисков в сутки, берём один раз в 3 часа
 const LIC={by:'CC BY','by-sa':'CC BY-SA',cc0:'CC0',pdm:'Public domain'};

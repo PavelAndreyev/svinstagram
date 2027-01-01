@@ -1710,32 +1710,6 @@
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   {
-   "id": "v-friends",
-   "src": "media/friends.mp4",
-   "poster": "media/friends.jpg",
-   "w": 540,
-   "h": 960,
-   "title": "Нос к носу с новым другом",
-   "author": "Direct Action Everywhere",
-   "source": "Wikimedia Commons",
-   "page": "https://commons.wikimedia.org/wiki/File:Piglet_Finds_Safety_and_Friends.webm",
-   "license": "CC BY-SA 4.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-  },
-  {
-   "id": "v-nap",
-   "src": "media/nap.mp4",
-   "poster": "media/nap.jpg",
-   "w": 540,
-   "h": 960,
-   "title": "Не будить, снится каша",
-   "author": "Direct Action Everywhere",
-   "source": "Wikimedia Commons",
-   "page": "https://commons.wikimedia.org/wiki/File:Piglet_Finds_Safety_and_Friends.webm",
-   "license": "CC BY-SA 4.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-  },
-  {
    "id": "v-bayeux",
    "src": "media/bayeux.mp4",
    "poster": "media/bayeux.jpg",
